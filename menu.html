@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aroma Cafe - Menu</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: #f5f5f5;
+        }
+
+        /* Navigation (sama seperti home) */
+        nav {
+            position: fixed;
+            width: 100%;
+            background: rgba(40, 20, 10, 0.95);
+            padding: 20px 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+
+        nav .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        nav .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #d4a574;
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav ul li a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 16px;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        nav ul li a:after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #d4a574;
+            transition: width 0.3s;
+        }
+
+        nav ul li a:hover:after,
+        nav ul li a.active:after {
+            width: 100%;
+        }
+
+        nav ul li a:hover,
+        nav ul li a.active {
+            color: #d4a574;
+        }
+
+        /* Page Header */
+        .page-header {
+            padding: 150px 20px 80px;
+            background: linear-gradient(135deg, #28140a 0%, #4a2511 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 56px;
+            margin-bottom: 15px;
+            animation: fadeInDown 0.8s;
+        }
+
+        .page-header p {
+            font-size: 20px;
+            color: #d4a574;
+            animation: fadeInUp 0.8s;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            background: white;
+            padding: 30px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .filter-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .filter-btn {
+            padding: 12px 30px;
+            background: white;
+            border: 2px solid #d4a574;
+            color: #28140a;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #d4a574;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(212, 165, 116, 0.3);
+        }
+
+        /* Search Box */
+        .search-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px 25px;
+            border: 2px solid #d4a574;
+            border-radius: 50px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-box:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(212, 165, 116, 0.3);
+            transform: scale(1.02);
+        }
+
+        /* Menu Section */
+        .menu-section {
+            padding: 60px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.4s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .menu-card-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #d4a574, #8b6f47);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-card-image:before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .menu-card:hover .menu-card-image:before {
+            transform: translateX(100%);
+        }
+
+        .menu-card-content {
+            padding: 25px;
+        }
+
+        .menu-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .menu-card h3 {
+            font-size: 24px;
+            color: #28140a;
+        }
+
+        .menu-card .price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #d4a574;
+        }
+
+        .menu-card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .menu-card .category {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 12px;
+            background: #d4a574;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-to-cart:hover {
+            background: #b8865c;
+            transform: scale(1.05);
+        }
+
+        .add-to-cart:active {
+            transform: scale(0.95);
+        }
+
+        /* Cart Badge */
+        .cart-badge {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: #d4a574;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 25px rgba(212, 165, 116, 0.5);
+            transition: all 0.3s;
+            z-index: 999;
+        }
+
+        .cart-badge:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(212, 165, 116, 0.7);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 30px;
+            height: 30px;
+            background: #ff4444;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Modal Cart */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-info h4 {
+            color: #28140a;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-info p {
+            color: #d4a574;
+            font-weight: bold;
+        }
+
+        .remove-item {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .remove-item:hover {
+            background: #cc0000;
+            transform: scale(1.05);
+        }
+
+        .cart-total {
+            text-align: right;
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #28140a;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: #d4a574;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .checkout-btn:hover {
+            background: #b8865c;
+            transform: scale(1.02);
+        }
+
+        /* Footer */
+        footer {
+            background: #28140a;
+            color: white;
+            padding: 50px 20px;
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <a href="index.html" class="logo">AROMA CAFÉ</a>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="menu.html" class="active">Menu</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Our Menu</h1>
+        <p>Discover Your Perfect Cup</p>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <div class="filter-container">
+            <button class="filter-btn active" data-category="all">All</button>
+            <button class="filter-btn" data-category="coffee">Coffee</button>
+            <button class="filter-btn" data-category="non-coffee">Non Coffee</button>
+            <button class="filter-btn" data-category="food">Food</button>
+        </div>
+    </div>
+
+    <!-- Search Box -->
+    <div class="search-container">
+        <input type="text" class="search-box" id="searchInput" placeholder="🔍 Search menu...">
+    </div>
+
+    <!-- Menu Section -->
+    <section class="menu-section">
+        <div class="container">
+            <div class="menu-grid" id="menuGrid">
+                <!-- Coffee Items -->
+                <div class="menu-card" data-category="coffee">
+                    <div class="menu-card-image">☕</div>
+                    <div class="menu-card-content">
+                        <span class="category">Coffee</span>
+                        <div class="menu-card-header">
+                            <h3>Espresso</h3>
+                            <span class="price" data-price="25000">Rp 25.000</span>
+                        </div>
+                        <p>Pure, bold espresso shot dari biji kopi Arabica pilihan</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="menu-card" data-category="coffee">
+                    <div class="menu-card-image">☕</div>
+                    <div class="menu-card-content">
+                        <span class="category">Coffee</span>
+                        <div class="menu-card-header">
+                            <h3>Americano</h3>
+                            <span class="price" data-price="28000">Rp 28.000</span>
+                        </div>
+                        <p>Espresso dengan hot water untuk rasa yang smooth</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="menu-card" data-category="coffee">
+                    <div class="menu-card-image">🥤</div>
+                    <div class="menu-card-content">
+                        <span class="category">Coffee</span>
+                        <div class="menu-card-header">
+                            <h3>Caramel Macchiato</h3>
+                            <span class="price" data-price="35000">Rp 35.000</span>
+                        </div>
+                        <p>Espresso dengan steamed milk, vanilla, dan caramel drizzle</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="menu-card" data-category="coffee">
+                    <div class="menu-card-image">🧊</div>
+                    <div class="menu-card-content">
+                        <span class="category">Coffee</span>
+                        <div class="menu-card-header">
+                            <h3>Ice Latte</h3>
+                            <span class="price" data-price="32000">Rp 32.000</span>
+                        </div>
+                        <p>Cold latte dengan susu premium dan es batu</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="menu-card" data-category="coffee">
+                    <div class="menu-card-image">☕</div>
+                    <div class="menu-card-content">
+                        <span class="category">Coffee</span>
+                        <div class="menu-card-header">
+                            <h3>Cappuccino</h3>
+                            <span class="price" data-price="30000">Rp 30.000</span>
+                        </div>
+                        <p>Espresso dengan steamed milk dan foam yang creamy</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="menu-card" data-category="coffee">
+                    <div class="menu-card-image">🧊</div>
+                    <div class="menu-card-content">
+                        <span class="category">Coffee</span>
+                        <div class="menu-card-header">
+                            <h3>Vietnamese Coffee</h3>
+                            <span class="price" data-price="33000">Rp 33.000</span>
+                        </div>
+                        <p>Strong coffee dengan condensed milk yang manis</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <!-- Non Coffee Items -->
+                <div class="menu-card" data-category="non-coffee">
+                    <div class="menu-card-image">🍵</div>
+                    <div class="menu-card-content">
+                        <span class="category">Non Coffee</span>
+                        <div class="menu-card-header">
+                            <h3>Matcha Latte</h3>
+                            <span class="price" data-price="32000">Rp 32.000</span>
+                        </div>
+                        <p>Premium Japanese matcha dengan steamed milk</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="menu-card" data-category="non-coffee">
+                    <div class="menu-card-image">🍫</div>
+                    <div class="menu-card-content">
+                        <span class="category">Non Coffee</span>
+                        <div class="menu-card-header">
+                            <h3>Chocolate</h3>
+                            <span class="price" data-price="30000">Rp 30.000</span>
+                        </div>
+                        <p>Rich Belgian chocolate dengan susu hangat</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="menu-card" data-category="non-coffee">
+                    <div class="menu-card-image">🥛</div>
+                    <div class="menu-card-content">
+                        <span class="category">Non Coffee</span>
+                        <div class="menu-card-header">
+                            <h3>Vanilla Milkshake</h3>
+                            <span class="price" data-price="35000">Rp 35.000</span>
+                        </div>
+                        <p>Creamy vanilla ice cream blended dengan susu</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <!-- Food Items -->
+                <div class="menu-card" data-category="food">
+                    <div class="menu-card-image">🥐</div>
+                    <div class="menu-card-content">
+                        <span class="category">Food</span>
+                        <div class="menu-card-header">
+                            <h3>Croissant</h3>
+                            <span class="price" data-price="22000">Rp 22.000</span>
+                        </div>
+                        <p>Buttery French croissant yang crispy dan flaky</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="menu-card" data-category="food">
+                    <div class="menu-card-image">🥪</div>
+                    <div class="menu-card-content">
+                        <span class="category">Food</span>
+                        <div class="menu-card-header">
+                            <h3>Sandwich</h3>
+                            <span class="price" data-price="38000">Rp 38.000</span>
+                        </div>
+                        <p>Fresh sandwich dengan chicken, cheese, dan vegetables</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="menu-card" data-category="food">
+                    <div class="menu-card-image">🍰</div>
+                    <div class="menu-card-content">
+                        <span class="category">Food</span>
+                        <div class="menu-card-header">
+                            <h3>Cheesecake</h3>
+                            <span class="price" data-price="35000">Rp 35.000</span>
+                        </div>
+                        <p>New York style cheesecake dengan berry sauce</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Badge -->
+    <div class="cart-badge" id="cartBadge">
+        🛒
+        <span class="cart-count hidden" id="cartCount">0</span>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <span class="modal-close" id="closeModal">&times;</span>
+            <h2>Your Cart</h2>
+            <div id="cartItems"></div>
+            <div class="cart-total">
+                Total: <span id="totalPrice">Rp 0</span>
+            </div>
+            <button class="checkout-btn" id="checkoutBtn">Checkout</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2024 Aroma Café. All rights reserved.</p>
+    </footer>
+
+    <script>
+        $(document).ready(function() {
+            let cart = [];
+
+            // Filter functionality
+            $('.filter-btn').click(function() {
+                $('.filter-btn').removeClass('active');
+                $(this).addClass('active');
+                
+                const category = $(this).data('category');
+                
+                if (category === 'all') {
+                    $('.menu-card').fadeIn(400);
+                } else {
+                    $('.menu-card').hide();
+                    $(`.menu-card[data-category="${category}"]`).fadeIn(400);
+                }
+            });
+
+            // Search functionality
+            $('#searchInput').on('keyup', function() {
+                const searchTerm = $(this).val().toLowerCase();
+                
+                $('.menu-card').each(function() {
+                    const itemName = $(this).find('h3').text().toLowerCase();
+                    const itemDesc = $(this).find('p').text().toLowerCase();
+                    
+                    if (itemName.includes(searchTerm) || itemDesc.includes(searchTerm)) {
+                        $(this).fadeIn(400);
+                    } else {
+                        $(this).hide();
+                    }
+                });
+            });
+
+            // Add to cart
+            $('.add-to-cart').click(function() {
+                const card = $(this).closest('.menu-card');
+                const name = card.find('h3').text();
+                const price = parseInt(card.find('.price').data('price'));
+                
+                // Add animation
+                $(this).text('Added!').css('background', '#4CAF50');
+                
+                setTimeout(() => {
+                    $(this).text('Add to Cart').css('background', '#d4a574');
+                }, 1000);
+                
+                // Add to cart array
+                cart.push({ name, price });
+                updateCart();
+                
+                // Animate cart badge
+                $('#cartBadge').addClass('pulse').css('animation', 'pulse 0.3s');
+                setTimeout(() => {
+                    $('#cartBadge').css('animation', '');
+                }, 300);
+            });
+
+            // Update cart
+            function updateCart() {
+                const count = cart.length;
+                $('#cartCount').text(count);
+                
+                if (count > 0) {
+                    $('#cartCount').removeClass('hidden');
+                } else {
+                    $('#cartCount').addClass('hidden');
+                }
+                
+                // Update cart items
+                let cartHTML = '';
+                let total = 0;
+                
+                cart.forEach((item, index) => {
+                    total += item.price;
+                    cartHTML += `
+                        <div class="cart-item">
+                            <div class="cart-item-info">
+                                <h4>${item.name}</h4>
+                                <p>Rp ${item.price.toLocaleString('id-ID')}</p>
+                            </div>
+                            <button class="remove-item" data-index="${index}">Remove</button>
+                        </div>
+                    `;
+                });
+                
+                if (cart.length === 0) {
+                    cartHTML = '<p style="text-align:center; color:#999; padding:20px;">Your cart is empty</p>';
+                }
+                
+                $('#cartItems').html(cartHTML);
+                $('#totalPrice').text(`Rp ${total.toLocaleString('id-ID')}`);
+            }
+
+            // Remove item
+            $(document).on('click', '.remove-item', function() {
+                const index = $(this).data('index');
+                cart.splice(index, 1);
+                updateCart();
+            });
+
+            // Show cart modal
+            $('#cartBadge').click(function() {
+                $('#cartModal').css('display', 'flex').hide().fadeIn(300);
+            });
+
+            // Close modal
+            $('#closeModal, #cartModal').click(function(e) {
+                if (e.target === this) {
+                    $('#cartModal').fadeOut(300);
+                }
+            });
+
+            // Checkout
+            $('#checkoutBtn').click(function() {
+                if (cart.length === 0) {
+                    alert('Your cart is empty!');
+                    return;
+                }
+                
+                const total = cart.reduce((sum, item) => sum + item.price, 0);
+                alert(`Thank you for your order!\nTotal: Rp ${total.toLocaleString('id-ID')}\n\nWe will process your order shortly.`);
+                
+                cart = [];
+                updateCart();
+                $('#cartModal').fadeOut(300);
+            });
+
+            // Menu card hover effect
+            $('.menu-card').hover(
+                function() {
+                    $(this).find('.menu-card-image').css('transform', 'scale(1.1)');
+                },
+                function() {
+                    $(this).find('.menu-card-image').css('transform', 'scale(1)');
+                }
+            );
+
+            // Scroll animations
+            $(window).scroll(function() {
+                $('.menu-card').each(function() {
+                    const elementTop = $(this).offset().top;
+                    const viewportBottom = $(window).scrollTop() + $(window).height();
+                    
+                    if (viewportBottom > elementTop + 100) {
+                        $(this).css({
+                            'opacity': '1',
+                            'transform': 'translateY(0)'
+                        });
+                    }
+                });
+            });
+
+            // Initial state
+            $('.menu-card').css({
+                'opacity': '0',
+                'transform': 'translateY(30px)',
+                'transition': 'all 0.6s'
+            });
+        });
+    </script>
+</body>
+</html>
